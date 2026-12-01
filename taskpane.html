@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPC Service Request</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <header>
+    <h1>Service Request</h1>
+    <p class="sub">Fill in after Service Dispatch sets up the call. Creates the email to the Service Tech; nothing sends until you click Send.</p>
+  </header>
+  <div id="draftNote" class="placeholder-note" hidden>Draft form: categories are placeholders until the final list is added.</div>
+
+  <form id="form" novalidate>
+    <div id="fields"></div>
+    <div id="message" role="alert" hidden></div>
+    <div class="buttons">
+      <button type="submit" id="createBtn" class="primary">Create Email</button>
+      <button type="button" id="clearBtn">Clear</button>
+    </div>
+  </form>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>
