@@ -225,12 +225,40 @@ function doneText(base) {
     : base + " Reminder: ask your Project Coordinator to give the tech SharePoint / Teams access.";
 }
 
+
+/* ---------- pop-up window mode (opened from the ribbon button) ---------- */
+var IN_DIALOG = /[?&]dialog=1/.test(window.location.search);
+function qp(name) {
+  var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+}
+function sendToOutlook(email) {
+  Office.context.ui.messageParent(JSON.stringify({ action: "create", email: email }));
+}
+function cancelDialog() {
+  if (IN_DIALOG) Office.context.ui.messageParent(JSON.stringify({ action: "cancel" }));
+}
+function myProfile() {
+  if (IN_DIALOG) return { displayName: qp("name"), emailAddress: qp("email") };
+  return Office.context.mailbox.userProfile;
+}
+
+var remindedPC = false;
 function createEmail(e) {
   if (e) e.preventDefault();
   var problem = validate();
   if (problem) { showMessage(problem, "error"); return; }
 
   var email = buildEmail();
+  if (IN_DIALOG) {
+    if (!roleVal("pcAccess") && !remindedPC) {
+      remindedPC = true;
+      showMessage("Reminder: ask your Project Coordinator to give the tech SharePoint / Teams access. Click Create Email again to continue.", "error");
+      return;
+    }
+    sendToOutlook(email);
+    return;
+  }
   var mailbox = Office.context.mailbox, item = mailbox.item;
   function rec(list) { return list.map(function (a) { return { emailAddress: a, displayName: a }; }); }
 
@@ -269,4 +297,9 @@ Office.onReady(function () {
     });
   });
   $("clearBtn").addEventListener("click", clearForm);
+  if (IN_DIALOG) {
+    document.body.classList.add("dialog");
+    $("cancelBtn").hidden = false;
+    $("cancelBtn").addEventListener("click", cancelDialog);
+  }
 });
